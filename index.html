@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Periodic Table Explorer - MH Academy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            user-select: none; /* Text selection disabled */
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+        /* Custom Scrollbar for mobile */
+        .element-grid::-webkit-scrollbar {
+            width: 5px;
+        }
+        .element-grid::-webkit-scrollbar-thumb {
+            background: #4B5563; 
+            border-radius: 5px;
+        }
+        
+        /* Element Card Animation */
+        .element-card {
+            transition: all 0.3s ease;
+        }
+        .element-card:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex flex-col justify-between" oncontextmenu="return false;">
+
+    <header class="bg-gray-800 p-4 shadow-lg sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto text-center">
+            <h1 class="text-2xl md:text-3xl font-bold text-teal-400">পর্যায় সারণী এক্সপ্লোরার</h1>
+            <p class="text-xs md:text-sm text-gray-400 mt-1">
+                ভবিষ্যৎ বিজ্ঞানীদের জন্য একটি ইন্টারেক্টিভ লার্নিং টুল
+            </p>
+        </div>
+    </header>
+
+    <main class="flex-grow p-4 md:p-8">
+        <div class="max-w-5xl mx-auto">
+            <div class="bg-gray-800 rounded-lg p-4 mb-6 border-l-4 border-teal-500">
+                <p class="text-sm text-gray-300">💡 টিপস: মৌলগুলোর বিস্তারিত জানতে সেগুলোর উপর ক্লিক বা ট্যাপ করুন।</p>
+            </div>
+
+            <div id="periodic-table" class="grid grid-cols-4 md:grid-cols-8 lg:grid-cols-10 gap-2 md:gap-3">
+                </div>
+        </div>
+    </main>
+
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center hidden z-50 px-4">
+        <div class="bg-gray-800 rounded-xl p-6 max-w-sm w-full border border-gray-600 relative transform transition-all scale-100">
+            <button onclick="closeModal()" class="absolute top-3 right-3 text-gray-400 hover:text-white text-2xl">&times;</button>
+            
+            <div class="text-center">
+                <div id="m-symbol" class="text-6xl font-bold text-teal-400 mb-2">H</div>
+                <h2 id="m-name" class="text-2xl font-bold text-white mb-1">Hydrogen</h2>
+                <p id="m-number" class="text-sm text-gray-400 mb-4">Atomic Number: 1</p>
+                
+                <div class="bg-gray-700 rounded p-3 text-left">
+                    <p class="text-gray-300 text-sm leading-relaxed" id="m-desc">
+                        বিবরণ লোড হচ্ছে...
+                    </p>
+                </div>
+                
+                <div class="mt-4 grid grid-cols-2 gap-2 text-sm">
+                    <div class="bg-gray-900 p-2 rounded text-center">
+                        <span class="block text-gray-500 text-xs">Category</span>
+                        <span id="m-cat" class="text-teal-300">Non-metal</span>
+                    </div>
+                    <div class="bg-gray-900 p-2 rounded text-center">
+                        <span class="block text-gray-500 text-xs">Mass</span>
+                        <span id="m-mass" class="text-teal-300">1.008</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-gray-900 border-t border-gray-800 p-6 mt-8">
+        <div class="max-w-4xl mx-auto text-center">
+            <p class="text-teal-500 font-semibold">Developed By</p>
+            <h3 class="text-xl text-white font-bold mt-1">মোঃ মঞ্জুরুল হক</h3>
+            <p class="text-gray-400 text-sm">প্রভাষক (অর্থনীতি)</p>
+            <p class="text-gray-500 text-xs mt-1">জিয়াউদ্দিন স্কুল এন্ড কলেজ, কিশোরগঞ্জ</p>
+            <div class="mt-4 text-gray-600 text-xs">
+                &copy; 2026 MH Academy. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 1. Data Source (Sample of first 20 elements for demo)
+        const elements = [
+            { number: 1, symbol: 'H', name: 'হাইড্রোজেন', mass: '1.008', category: 'অধাতু', desc: 'মহাবিশ্বের সবচেয়ে হালকা এবং প্রচুর পরিমাণে বিদ্যমান মৌল। নক্ষত্রের জ্বালানি হিসেবে কাজ করে।' },
+            { number: 2, symbol: 'He', name: 'হিলিয়াম', mass: '4.0026', category: 'নিষ্ক্রিয় গ্যাস', desc: 'বেলুন ওড়াতে এবং ক্রায়োজেনিক্সে ব্যবহৃত হয়। এটি জ্বলনশীল নয়।' },
+            { number: 3, symbol: 'Li', name: 'লিথিয়াম', mass: '6.94', category: 'ক্ষার ধাতু', desc: 'সবচেয়ে হালকা ধাতু। মোবাইল ও ল্যাপটপের রিচার্জেবল ব্যাটারিতে ব্যবহৃত হয়।' },
+            { number: 4, symbol: 'Be', name: 'বেরিলিয়াম', mass: '9.0122', category: 'মৃৎক্ষার ধাতু', desc: 'এক্স-রে টিউব এবং উচ্চ গতির বিমান তৈরিতে সংকর ধাতু হিসেবে ব্যবহৃত হয়।' },
+            { number: 5, symbol: 'B', name: 'বোরন', mass: '10.81', category: 'অপধাতু', desc: 'গ্লাস ও সিরামিক শিল্পে এবং উদ্ভিদের বৃদ্ধির জন্য প্রয়োজনীয়।' },
+            { number: 6, symbol: 'C', name: 'কার্বন', mass: '12.011', category: 'অধাতু', desc: 'জীবনের ভিত্তি। হীরা এবং গ্রাফাইট কার্বনেরই ভিন্ন রূপ।' },
+            { number: 7, symbol: 'N', name: 'নাইট্রোজেন', mass: '14.007', category: 'অধাতু', desc: 'বায়ুমণ্ডলের ৭৮% দখল করে আছে। উদ্ভিদের বৃদ্ধির জন্য অপরিহার্য।' },
+            { number: 8, symbol: 'O', name: 'অক্সিজেন', mass: '15.999', category: 'অধাতু', desc: 'প্রাণীদের শ্বাস-প্রশ্বাসের জন্য এবং দহনের জন্য অপরিহার্য।' },
+            { number: 9, symbol: 'F', name: 'ফ্লোরিন', mass: '18.998', category: 'হ্যালোজেন', desc: 'সবচেয়ে সক্রিয় অধাতু। টুথপেস্টে দাঁতের ক্ষয় রোধে ব্যবহৃত হয়।' },
+            { number: 10, symbol: 'Ne', name: 'নিয়ন', mass: '20.180', category: 'নিষ্ক্রিয় গ্যাস', desc: 'উজ্জ্বল কমলা-লাল আলো দেয়, যা বিজ্ঞাপনী সাইনবোর্ডে ব্যবহৃত হয়।' },
+            { number: 11, symbol: 'Na', name: 'সোডিয়াম', mass: '22.990', category: 'ক্ষার ধাতু', desc: 'খাবার লবণের (NaCl) প্রধান উপাদান। অত্যন্ত সক্রিয় ধাতু।' },
+            { number: 12, symbol: 'Mg', name: 'ম্যাগনেসিয়াম', mass: '24.305', category: 'মৃৎক্ষার ধাতু', desc: 'ক্লোরোফিলের কেন্দ্রে থাকে। আতশবাজিতে সাদা আলো তৈরি করে।' },
+            { number: 13, symbol: 'Al', name: 'অ্যালুমিনিয়াম', mass: '26.982', category: 'ধাতু', desc: 'হালকা ও মজবুত। বিমান তৈরি এবং রান্নার পাত্রে বহুল ব্যবহৃত।' },
+            { number: 14, symbol: 'Si', name: 'সিলিকন', mass: '28.085', category: 'অপধাতু', desc: 'কম্পিউটার চিপ এবং সোলার সেল তৈরির প্রধান উপাদান।' },
+            { number: 15, symbol: 'P', name: 'ফসফরাস', mass: '30.974', category: 'অধাতু', desc: 'দিয়াশলাই এবং সার তৈরিতে ব্যবহৃত হয়। ডিএনএ-এর একটি অংশ।' },
+            { number: 16, symbol: 'S', name: 'সালফার', mass: '32.06', category: 'অধাতু', desc: 'গুদামজাত খাবার সংরক্ষণে এবং সালফিউরিক এসিড তৈরিতে লাগে।' },
+            { number: 17, symbol: 'Cl', name: 'ক্লোরিন', mass: '35.45', category: 'হ্যালোজেন', desc: 'পানি জীবাণুমুক্ত করতে এবং ব্লিচিং পাউডার তৈরিতে ব্যবহৃত হয়।' },
+            { number: 18, symbol: 'Ar', name: 'আর্গন', mass: '39.948', category: 'নিষ্ক্রিয় গ্যাস', desc: 'বৈদ্যুতিক বাল্বের ভিতরে নিষ্ক্রিয় পরিবেশ তৈরি করতে ব্যবহৃত হয়।' },
+            { number: 19, symbol: 'K', name: 'পটাশিয়াম', mass: '39.098', category: 'ক্ষার ধাতু', desc: 'উদ্ভিদের সার হিসেবে এবং স্নায়ু সংকেত পরিবহনে গুরুত্বপূর্ণ।' },
+            { number: 20, symbol: 'Ca', name: 'ক্যালসিয়াম', mass: '40.078', category: 'মৃৎক্ষার ধাতু', desc: 'হাড় ও দাঁত গঠনের প্রধান উপাদান। সিমেন্ট তৈরিতেও লাগে।' }
+        ];
+
+        // 2. Render Elements
+        const grid = document.getElementById('periodic-table');
+        
+        elements.forEach(el => {
+            const div = document.createElement('div');
+            // Mobile responsive classes and styling logic
+            let bgClass = 'bg-gray-700 border-gray-600';
+            if(el.category.includes('গ্যাস')) bgClass = 'bg-blue-900 border-blue-700';
+            if(el.category.includes('ধাতু')) bgClass = 'bg-amber-900 border-amber-700';
+
+            div.className = `${bgClass} border cursor-pointer rounded-lg p-2 flex flex-col items-center justify-center h-24 relative overflow-hidden element-card hover:bg-opacity-80 hover:scale-105 shadow-md`;
+            div.innerHTML = `
+                <span class="absolute top-1 left-2 text-xs text-gray-400">${el.number}</span>
+                <span class="text-2xl font-bold text-white">${el.symbol}</span>
+                <span class="text-[10px] text-gray-300 mt-1 truncate w-full text-center">${el.name}</span>
+            `;
+            div.onclick = () => openModal(el);
+            grid.appendChild(div);
+        });
+
+        // 3. Modal Logic
+        const modal = document.getElementById('modal');
+        function openModal(el) {
+            document.getElementById('m-symbol').innerText = el.symbol;
+            document.getElementById('m-name').innerText = el.name;
+            document.getElementById('m-number').innerText = `পারমাণবিক সংখ্যা: ${el.number}`;
+            document.getElementById('m-desc').innerText = el.desc;
+            document.getElementById('m-cat').innerText = el.category;
+            document.getElementById('m-mass').innerText = el.mass;
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+        }
+
+        // Close modal on outside click
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        // ==========================================
+        // 4. CODE PROTECTION & SECURITY SCRIPT
+        // ==========================================
+        
+        // Disable Right Click
+        document.addEventListener('contextmenu', event => event.preventDefault());
+
+        // Disable Inspect Element Shortcuts (F12, Ctrl+Shift+I, Ctrl+U)
+        document.onkeydown = function(e) {
+            if(e.keyCode == 123) { // F12
+                return false;
+            }
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) { // Ctrl+Shift+I
+                return false;
+            }
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) { // Ctrl+Shift+C
+                return false;
+            }
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) { // Ctrl+Shift+J
+                return false;
+            }
+            if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) { // Ctrl+U
+                return false;
+            }
+        }
+
+        console.log("%c থামুন! ", "color: red; font-size: 50px; font-weight: bold;");
+        console.log("%c এই কোডটি 'MH Academy' এর নিজস্ব সম্পদ। অনুমতি ছাড়া ব্যবহার নিষিদ্ধ।", "font-size: 16px;");
+
+    </script>
+</body>
+</html>
